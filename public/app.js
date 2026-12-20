@@ -675,7 +675,7 @@
       return true;
     });
     if (!list.length) {
-      box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">当前过滤条件下没有匹配结果，可取消勾选「只看家宽候选」查看可用机房兜底或切换地区重试。</div>`;
+      box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">当前过滤条件下没有匹配结果，可取消勾选「只看家宽候选」查看可用机房兜底或切换地区重试。<div style="margin-top:8px;">想给全网配独享稳定家宽？查看 <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&amp;kw=screener_empty" target="_blank" rel="noopener noreferrer">静态家宽代理 vs 双 ISP VPS 实测对比 ↗</a></div></div>`;
       return;
     }
     const canHotWrite = Boolean(state.deployment && state.deployment.project_name && state.token);
@@ -691,6 +691,11 @@
         : `连接失败（${r.conn_error || '超时'}）`;
       const extraNote = r.cf_proxy_ok === false && r.conn_error ? ` · ${r.conn_error}` : '';
       const coloHtml = r.cf_colo ? `<span class="colo-badge">CF·${escapeHtml(r.cf_colo)}</span>` : '';
+      const verifyIp = r.trace_ip || r.ip || '';
+      const verifyBtnHtml =
+        r.reachable && verifyIp
+          ? `<a class="btn btn-verify btn-sm" href="https://vpsding.com/ip/?ip=${encodeURIComponent(verifyIp)}&amp;from=cf_launcher&amp;kw=screener_row" target="_blank" rel="noopener noreferrer" title="用 VPS叮 32源风控库核验该真实出口 IP 的纯净度与黑名单">🛡️ 32源验纯</a>`
+          : '';
       const row = document.createElement('div');
       row.className = 'screen-row';
       row.innerHTML = `
@@ -703,6 +708,7 @@
           <div class="node-sub">${escapeHtml(detail)}${escapeHtml(extraNote)}${r.reverse_dns ? ` · PTR: ${escapeHtml(r.reverse_dns)}` : ''}</div>
         </div>
         <div class="btn-row">
+          ${verifyBtnHtml}
           <button class="btn btn-ghost btn-sm" type="button" data-act="copy">复制</button>
           <button class="btn btn-soft btn-sm" type="button" data-act="use">${canHotWrite ? '热写 KV' : '填入部署'}</button>
         </div>

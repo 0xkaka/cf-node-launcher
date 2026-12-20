@@ -20,6 +20,7 @@
     <div class="top-actions">
       <button id="btnOpenScreener" class="btn btn-ghost btn-sm" type="button">家宽筛选</button>
       <button id="btnOpenQuickSub" class="btn btn-ghost btn-sm" type="button">仅生成订阅</button>
+      <a class="btn btn-ghost btn-sm" href="https://vpsding.com/ip/?from=cf_launcher&amp;kw=topbar_ip" target="_blank" rel="noopener noreferrer">IP 验纯 ↗</a>
       <button id="btnReset" class="btn btn-ghost btn-sm hidden" type="button">重新开始</button>
     </div>
   </header>
@@ -131,8 +132,11 @@
               <input id="proxyIpInput" type="text" placeholder="可选，如筛选出的家宽 IP:443（多个用逗号隔开）" />
             </div>
             <div class="field">
-              <label for="outboundProxyInput">全流量落地出站（SOCKS5 / HTTP，支持家宽/VPS）</label>
-              <input id="outboundProxyInput" type="text" placeholder="可选，如 socks5://user:pass@ip:1080" style="margin-top:7px;" />
+              <div class="field-head">
+                <label for="outboundProxyInput">全流量落地出站（SOCKS5 / HTTP）</label>
+                <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&amp;kw=step2_outbound" target="_blank" rel="noopener noreferrer" style="font-size:11.8px;">找家宽 / 双ISP ↗</a>
+              </div>
+              <input id="outboundProxyInput" type="text" placeholder="可选，如 socks5://user:pass@ip:1080" />
             </div>
           </div>
           <div class="grid-2">
@@ -202,6 +206,14 @@
             <div class="qr-label">手机扫码直接导入订阅</div>
           </div>
         </div>
+        <div class="post-check-bar">
+          <span class="post-check-label">✅ 部署后 10 秒必测 · 配套免费工具</span>
+          <div class="post-check-links">
+            <a class="btn btn-verify btn-sm" href="https://vpsding.com/ip/claude/?from=cf_launcher&amp;kw=step3_claude" target="_blank" rel="noopener noreferrer">🛡️ 测 Claude 分流与 IP 纯净度 ↗</a>
+            <a class="btn btn-ghost btn-sm" href="https://vpsding.com/dns/?from=cf_launcher&amp;kw=step3_dns" target="_blank" rel="noopener noreferrer">🌐 测 DNS / WebRTC 防漏 ↗</a>
+            <a class="btn btn-soft btn-sm" href="https://vpsding.com/?from=cf_launcher&amp;kw=step3_vps" target="_blank" rel="noopener noreferrer">⚡ 升级三网优化 VPS ↗</a>
+          </div>
+        </div>
       </div>
 
       <!-- 需要时再展开的 3 个简洁折叠项 -->
@@ -258,7 +270,10 @@
                 <input id="kvProxyIpInput" type="text" placeholder="如筛选出的家宽 IP:443（留空则关闭）" />
               </div>
               <div class="field">
-                <label for="kvOutboundProxyInput">SOCKS5 / HTTP 全流量落地（对所有站点生效）</label>
+                <div class="field-head">
+                  <label for="kvOutboundProxyInput">SOCKS5 / HTTP 全流量落地</label>
+                  <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&amp;kw=step3_outbound" target="_blank" rel="noopener noreferrer" style="font-size:11.8px;">找干净家宽 / 双ISP ↗</a>
+                </div>
                 <input id="kvOutboundProxyInput" type="text" placeholder="如 socks5://user:pass@ip:1080（留空不启用）" />
               </div>
             </div>
@@ -294,9 +309,17 @@
     </section>
 
     <footer class="footer">
-      一键部署工具 · 纯本地运行，不保存授权码 · 用完可随时在
-      <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">Cloudflare 令牌页</a>
-      吊销
+      <div>
+        一键部署工具 · 纯本地运行，不保存授权码 · 用完可随时在
+        <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">Cloudflare 令牌页</a>
+        吊销
+      </div>
+      <div class="footer-eco">
+        由 <a href="https://vpsding.com/?from=cf_launcher&amp;kw=footer_home" target="_blank" rel="noopener noreferrer">VPS叮 (vpsding.com)</a> 开源维护 ·
+        <a href="https://vpsding.com/ip/claude/?from=cf_launcher&amp;kw=footer_claude" target="_blank" rel="noopener noreferrer">IP 纯净度 &amp; Claude 检测</a> ·
+        <a href="https://vpsding.com/dns/?from=cf_launcher&amp;kw=footer_dns" target="_blank" rel="noopener noreferrer">DNS/WebRTC 防漏</a> ·
+        <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&amp;kw=footer_vs" target="_blank" rel="noopener noreferrer">家宽代理 vs 双ISP VPS</a>
+      </div>
     </footer>
   </main>
 
@@ -374,6 +397,13 @@
 
       <div id="screenerMsg" class="msg hidden"></div>
       <div id="screenerResults" class="screen-list"></div>
+
+      <div class="guide-strip">
+        💡 公开 ProxyIP 仅对套 Cloudflare 的站点生效且随时可能轮换；如需给 Claude / Wise / TikTok 配<strong>全网独享纯净家宽</strong>，查看
+        <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&amp;kw=screener_guide" target="_blank" rel="noopener noreferrer">静态家宽 vs 双 ISP VPS 对比 ↗</a>
+        或浏览
+        <a href="https://vpsding.com/?from=cf_launcher&amp;kw=screener_vps" target="_blank" rel="noopener noreferrer">VPS叮实时库存 ↗</a>。
+      </div>
 
       <details class="drawer" style="margin-top:12px;">
         <summary><span>高级：手动粘贴候选 ProxyIP 或追加自定义池 URL</span><span style="color:var(--muted);font-size:12px;">可选</span></summary>

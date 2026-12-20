@@ -62,6 +62,11 @@ def cmd_hunt(args: argparse.Namespace) -> int:
             f"  {r['raw']:22s} | {r['grade_label']:12s} | {colo:6s} | "
             f"{r['country_code']}/{r['city']} | {r['isp']} | {r['latency_ms']}ms{ptr}"
         )
+    if rows:
+        top_ip = rows[0].get("trace_ip") or rows[0].get("ip") or ""
+        if top_ip:
+            print(f"\n🛡️ 32源深度验纯（黑名单/风控分）：https://vpsding.com/ip/?ip={top_ip}&from=cf_launcher&kw=cli_hunt")
+    print("💡 如需全网独享纯净家宽（Claude/Wise/TikTok）：https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&kw=cli_hunt")
     return 0
 
 
@@ -79,6 +84,11 @@ def cmd_screen(args: argparse.Namespace) -> int:
             f"  {r['raw']:22s} | {r['grade_label']:12s} | {r['country_code']}/{r['city']} | "
             f"{r['isp']} | {r['latency_ms']}ms"
         )
+    valid = [r for r in res["results"] if r.get("reachable")]
+    if valid:
+        top_ip = valid[0].get("trace_ip") or valid[0].get("ip") or ""
+        if top_ip:
+            print(f"\n🛡️ 32源深度验纯：https://vpsding.com/ip/?ip={top_ip}&from=cf_launcher&kw=cli_screen")
     return 0
 
 
@@ -141,6 +151,9 @@ def cmd_deploy(args: argparse.Namespace) -> int:
         print(f"当前 ProxyIP：{res['proxy_ip']}")
     if res.get("outbound_proxy"):
         print("当前全流量落地：已配置 SOCKS5/HTTP 出站")
+    print("\n✅ 部署后 10 秒必测（VPS叮免费配套 · 免登录）：")
+    print("  - Claude 分流与 IP 纯净度：https://vpsding.com/ip/claude/?from=cf_launcher&kw=cli_deploy")
+    print("  - DNS / WebRTC 防泄露检测：https://vpsding.com/dns/?from=cf_launcher&kw=cli_deploy")
     return 0
 
 
@@ -162,6 +175,7 @@ def cmd_hot_update(args: argparse.Namespace) -> int:
         _print_json(res)
         return 0
     print(f"Workers KV 热更新成功（未重新部署 Pages）：project={res['project_name']}, proxy_ip={res['proxy_ip'] or '(空)'}")
+    print("🛡️ 切换落地后建议复测 IP 纯净度与分流：https://vpsding.com/ip/claude/?from=cf_launcher&kw=cli_hot")
     return 0
 
 

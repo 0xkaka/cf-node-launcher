@@ -449,6 +449,18 @@ input:disabled {
   color: #fff;
 }
 
+.btn-verify {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(16, 185, 129, 0.34);
+  color: #6ee7b7;
+}
+
+.btn-verify:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #ecfdf5;
+}
+
 .btn-sm {
   padding: 6px 12px;
   font-size: 12.5px;
@@ -580,6 +592,46 @@ input:disabled {
   color: #f8fafc;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
   font-weight: 600;
+}
+
+/* Post-deploy companion check bar & Screener callout */
+.post-check-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 14px 28px;
+  background: rgba(16, 185, 129, 0.045);
+  border-top: 1px solid var(--border);
+}
+
+.post-check-label {
+  font-size: 12.4px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.post-check-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-strip {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  font-size: 12.2px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.guide-strip a {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .qr-side {
@@ -833,7 +885,7 @@ details.drawer[open] summary {
 .region-pill {
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border);
   background: transparent;
   color: var(--ink-2);
   font-size: 12px;
@@ -858,6 +910,18 @@ details.drawer[open] summary {
   margin-top: 24px;
   font-size: 12.2px;
   color: var(--dim);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-eco {
+  color: var(--muted);
+}
+
+.footer-eco a {
+  color: var(--sky);
+  font-weight: 500;
 }
 
 .toast {
@@ -895,5 +959,8 @@ details.drawer[open] summary {
   }
   .hero h1 {
     font-size: 21px;
+  }
+  .post-check-bar {
+    padding: 14px 18px;
   }
 }
