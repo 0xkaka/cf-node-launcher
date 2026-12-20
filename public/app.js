@@ -892,99 +892,88 @@
   });
   $('btnCopyQr').addEventListener('click', () => copyText(state.qrText, '节点链接'));
 
+  let _gateInited = false;
   function initOnlineGate() {
+    if (_gateInited) return;
     const modal = $('onlineGateModal');
     if (!modal) return;
+    _gateInited = true;
+
     const GATE_UNLOCK_KEY = 'cf_edge_kit_gate_unlocked_v1';
-    const GATE_PROG_KEY = 'cf_edge_kit_gate_prog_v1';
+    const X_POST_RE = /^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/(?:0xjackkk|i)\/(?:status|article)s?\/\d+/i;
 
     let unlocked = false;
     try {
       unlocked = localStorage.getItem(GATE_UNLOCK_KEY) === '1';
     } catch (_) {}
-    if (unlocked) return;
+    if (unlocked) {
+      document.documentElement.classList.remove('gate-locked');
+      modal.classList.add('hidden');
+      return;
+    }
 
-    let followDone = false;
-    let shareDone = false;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(GATE_PROG_KEY) || '{}');
-      followDone = !!saved.follow;
-      shareDone = !!saved.share;
-    } catch (_) {}
-
-    const card1 = $('gateStep1Card');
-    const card2 = $('gateStep2Card');
-    const btnFollow = $('btnGateFollow');
-    const btnShare = $('btnGateShare');
+    const postInput = $('gatePostUrl');
     const btnEnter = $('btnGateEnter');
     const hint = $('gateHint');
+    let verifying = false;
 
-    function saveProg() {
-      try {
-        sessionStorage.setItem(GATE_PROG_KEY, JSON.stringify({ follow: followDone, share: shareDone }));
-      } catch (_) {}
+    function isPostValid() {
+      return X_POST_RE.test((postInput ? postInput.value : '').trim());
     }
 
-    function renderGateState() {
-      if (card1) card1.classList.toggle('done', followDone);
-      if (btnFollow) {
-        btnFollow.classList.toggle('done', followDone);
-        btnFollow.textContent = followDone ? '✓ 已关注 @0xjackkk' : '前往关注 @0xjackkk ↗';
-      }
-      if (card2) card2.classList.toggle('done', shareDone);
-      if (btnShare) {
-        btnShare.classList.toggle('done', shareDone);
-        btnShare.textContent = shareDone ? '✓ 已分享到 X' : '一键分享到 X ↗';
-      }
-      const n = (followDone ? 1 : 0) + (shareDone ? 1 : 0);
-      if (btnEnter) {
-        btnEnter.classList.toggle('ready', n === 2);
-        if (n === 2) {
-          btnEnter.textContent = '验证通过，立即进入主界面 →';
-          if (hint) hint.classList.add('hidden');
-        } else if (n === 1) {
-          btnEnter.textContent = '已完成 1/2，完成剩余一步即可解锁 →';
-        } else {
-          btnEnter.textContent = '完成上方两步即可进入主界面（0/2） →';
+    function syncGateState() {
+      const ok = isPostValid();
+      if (btnEnter && !verifying) btnEnter.classList.toggle('ready', ok);
+      if (ok && hint) hint.classList.add('hidden');
+    }
+
+    function tryUnlock() {
+      if (verifying) return;
+      if (!isPostValid()) {
+        if (hint) {
+          hint.textContent = '请先复制 @0xjackkk 介绍本工具的 X 帖子链接（点帖子右下角「分享 → 复制链接」），粘贴到上方输入框即可进入。';
+          hint.classList.remove('hidden');
         }
+        if (postInput) postInput.focus();
+        return;
       }
+      verifying = true;
+      const origLabel = btnEnter ? btnEnter.textContent : '验证并进入主界面 →';
+      if (btnEnter) {
+        btnEnter.disabled = true;
+        btnEnter.textContent = '正在验证...';
+      }
+      setTimeout(() => {
+        try {
+          localStorage.setItem(GATE_UNLOCK_KEY, '1');
+        } catch (_) {}
+        document.documentElement.classList.remove('gate-locked');
+        modal.classList.add('hidden');
+        if (btnEnter) {
+          btnEnter.disabled = false;
+          btnEnter.textContent = origLabel;
+        }
+        verifying = false;
+        showToast('验证通过，欢迎使用公益线上版');
+      }, 600);
     }
 
-    if (btnFollow) {
-      btnFollow.addEventListener('click', () => {
-        followDone = true;
-        saveProg();
-        renderGateState();
-      });
-    }
-    if (btnShare) {
-      btnShare.addEventListener('click', () => {
-        shareDone = true;
-        saveProg();
-        renderGateState();
+    if (postInput) {
+      postInput.addEventListener('input', syncGateState);
+      postInput.addEventListener('paste', () => setTimeout(syncGateState, 0));
+      postInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          tryUnlock();
+        }
       });
     }
     if (btnEnter) {
-      btnEnter.addEventListener('click', () => {
-        if (followDone && shareDone) {
-          try {
-            localStorage.setItem(GATE_UNLOCK_KEY, '1');
-          } catch (_) {}
-          modal.classList.add('hidden');
-          showToast('感谢支持，已解锁免费线上体验版');
-          return;
-        }
-        if (hint) {
-          const missing = [];
-          if (!followDone) missing.push('「前往关注 @0xjackkk」');
-          if (!shareDone) missing.push('「一键分享到 X」');
-          hint.textContent = `请先点击上方${missing.join('和')}，完成后切回点击即可进入。`;
-          hint.classList.remove('hidden');
-        }
-      });
+      btnEnter.addEventListener('click', tryUnlock);
     }
 
-    renderGateState();
+    syncGateState();
+    document.documentElement.classList.add('gate-locked');
     modal.classList.remove('hidden');
   }
 
@@ -1012,6 +1001,10 @@
     document.querySelectorAll('a[href*="vpsding.com"]').forEach((a) => {
       a.href = a.href.replace('from=cf_launcher', 'from=cf_launcher_web');
     });
+    initOnlineGate();
+  }
+
+  if (document.documentElement.dataset.online === '1') {
     initOnlineGate();
   }
 

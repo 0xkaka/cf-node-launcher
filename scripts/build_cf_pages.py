@@ -33,6 +33,16 @@ def build_bundle(out_dir: Path | None = None) -> Path:
         if item.is_file() and not item.name.startswith("."):
             shutil.copy2(item, dest / item.name)
 
+    # Mark online bundle HTML synchronously so first-time online visitors get a zero-flash gate
+    index_html = dest / "index.html"
+    if index_html.is_file():
+        html_src = index_html.read_text(encoding="utf-8")
+        assert '<html lang="zh-CN">' in html_src, 'Expected <html lang="zh-CN"> in public/index.html'
+        index_html.write_text(
+            html_src.replace('<html lang="zh-CN">', '<html lang="zh-CN" data-online="1">', 1),
+            encoding="utf-8",
+        )
+
     # 2. Add robots.txt (disallow crawling of utility control panel)
     robots_bytes = b"User-agent: *\nDisallow: /\n"
     (dest / "robots.txt").write_bytes(robots_bytes)
