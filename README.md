@@ -73,9 +73,9 @@ python3 cli.py hot-update --project cfnode-xxxx --proxy-ip "<IP:端口>"
 
 节点导入客户端后，可用以下免费在线检测工具排查出口 IP 风险与本地 DNS 泄露：
 
-- **IP 纯净度 & Claude 20 域名分流一致性**：https://vpsding.com/ip/claude/?from=cf_launcher&kw=readme（终端快速查当前出口：`curl -sL https://vpsding.com/check`）
-- **DNS / WebRTC 防泄露检测**：https://vpsding.com/dns/?from=cf_launcher&kw=readme
-- **全网独享住宅方案参考（静态家宽代理 vs 双 ISP VPS）**：https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&kw=readme
+- **IP 纯净度 & Claude 20 域名分流一致性**：[vpsding.com/ip/claude/](https://vpsding.com/ip/claude/?from=cf_launcher&kw=readme) （终端快速查当前出口：`curl -sL https://vpsding.com/check`）
+- **DNS / WebRTC 防泄露检测**：[vpsding.com/dns/](https://vpsding.com/dns/?from=cf_launcher&kw=readme)
+- **全网独享住宅方案参考（静态家宽代理 vs 双 ISP VPS）**：[vpsding.com/vs/isp-vps-vs-proxy/](https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&kw=readme)
 
 ---
 
