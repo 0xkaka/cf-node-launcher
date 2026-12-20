@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>一键部署工具 — Cloudflare Pages EdgeTunnel 快速部署</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <span class="brand-name">一键部署工具</span>
+      <span class="brand-tag">本机运行 · 不存凭据</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnOpenScreener" class="btn btn-ghost btn-sm" type="button">家宽筛选</button>
+      <button id="btnOpenQuickSub" class="btn btn-ghost btn-sm" type="button">仅生成订阅</button>
+      <button id="btnReset" class="btn btn-ghost btn-sm hidden" type="button">重新开始</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 id="heroTitle">10 秒拥有自己的 Cloudflare 节点</h1>
+      <p id="heroSub">基于 EdgeTunnel · 零费用部署到你自己的 Cloudflare Pages，全程无需懂代码</p>
+    </section>
+
+    <!-- 极简细线进度条 -->
+    <nav class="rail" aria-label="步骤进度">
+      <button id="rail1" class="rail-step active" type="button">
+        <span class="rail-dot">1</span><span>获取授权</span>
+      </button>
+      <span id="line12" class="rail-line"></span>
+      <button id="rail2" class="rail-step" type="button" disabled>
+        <span class="rail-dot">2</span><span>一键部署</span>
+      </button>
+      <span id="line23" class="rail-line"></span>
+      <button id="rail3" class="rail-step" type="button" disabled>
+        <span class="rail-dot">3</span><span>扫码连接</span>
+      </button>
+    </nav>
+
+    <!-- 第 1 步：左拿授权码 · 右贴入连接 -->
+    <section id="step1View" class="panel">
+      <div class="split-grid">
+        <div class="split-left">
+          <div>
+            <div class="pane-kicker">Step 1 · 左侧拿授权码</div>
+            <h2 class="pane-title">打开 Cloudflare 自动预填权限</h2>
+            <ol class="mini-steps">
+              <li><span class="mini-num">1</span><span>先登录 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare 控制台 ↗</a>（<a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer" style="white-space:nowrap;">免费注册</a>）</span></li>
+              <li><span class="mini-num">2</span><span>点下方按钮打开预填页，滑到底点 <strong>Continue to summary</strong></span></li>
+              <li><span class="mini-num">3</span><span>点 <strong>Create Token → Copy</strong>，粘到右侧输入框即可</span></li>
+            </ol>
+          </div>
+          <div>
+            <a id="cfTokenLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-block">打开 Cloudflare 预填授权页 ↗</a>
+            <label class="check-opt">
+              <input id="chkIncludeDns" type="checkbox" />
+              <span>同时附带域名 DNS 权限（打算绑定免费/自有域名）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="split-right">
+          <div>
+            <div class="pane-kicker">Step 2 · 右侧直接连接</div>
+            <h2 class="pane-title">粘贴授权码开始部署</h2>
+            <div id="step1Err" class="msg msg-err hidden"></div>
+            <form id="tokenForm">
+              <div class="field">
+                <div class="field-head">
+                  <label for="cfTokenInput">Cloudflare API Token</label>
+                  <span style="font-size:12px;color:var(--emerald);">仅存内存 · 刷新即清空</span>
+                </div>
+                <div class="input-box">
+                  <input id="cfTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 cfut_ / cfat_ 开头的授权码" required />
+                  <button id="btnToggleEye" class="eye-btn" type="button">显示</button>
+                </div>
+              </div>
+              <button id="btnVerify" class="btn btn-primary btn-block" type="submit">验证并下一步 →</button>
+            </form>
+          </div>
+          <div style="font-size:12.2px;color:var(--muted);">
+            默认仅申请最小 3 项账户权限（Pages + KV + 读取账户），由你本机直接调用 Cloudflare 官方接口，不经任何第三方中转。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 步：极简确认与一键部署 -->
+    <section id="step2View" class="panel single-pad hidden">
+      <div id="step2Ok" class="msg msg-ok"></div>
+      <div id="step2Err" class="msg msg-err hidden"></div>
+
+      <div id="recoverBox" class="field hidden">
+        <div class="field-head">
+          <label>检测到账号已有节点项目（点击直接恢复订阅，无需重装）</label>
+        </div>
+        <div id="recoverChips" class="chips"></div>
+      </div>
+
+      <form id="deployForm">
+        <div id="accountRow" class="field hidden">
+          <label for="accountSelect">选择 Cloudflare 账户</label>
+          <select id="accountSelect" style="margin-top:6px;"></select>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="customDomainInput">绑定自定义域名（可选，留空免费使用 *.pages.dev）</label>
+            <a href="https://my.dnshe.com/" target="_blank" rel="noopener noreferrer" style="font-size:12.2px;">领免费域名 ↗</a>
+          </div>
+          <input id="customDomainInput" type="text" placeholder="已托管进 Cloudflare 的域名，如 myname.ccwu.cc" />
+          <div id="dnsHint" class="hint"></div>
+        </div>
+
+        <details class="drawer" style="margin:14px 0 18px;background:var(--card-inner);">
+          <summary><span>自定义高级参数（家宽 ProxyIP / SOCKS5 落地 / UUID / 密码，留空全部自动生成）</span><span style="color:var(--muted);font-size:12px;">可选</span></summary>
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-head">
+                <label for="proxyIpInput">ProxyIP 借道落地（套 CF 站点有效）</label>
+                <button id="btnOpenScreenerFromStep2" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11.5px;" type="button">筛选家宽</button>
+              </div>
+              <input id="proxyIpInput" type="text" placeholder="可选，如筛选出的家宽 IP:443（多个用逗号隔开）" />
+            </div>
+            <div class="field">
+              <label for="outboundProxyInput">全流量落地出站（SOCKS5 / HTTP，支持家宽/VPS）</label>
+              <input id="outboundProxyInput" type="text" placeholder="可选，如 socks5://user:pass@ip:1080" style="margin-top:7px;" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="projectNameInput">Pages 项目名</label>
+              <input id="projectNameInput" type="text" placeholder="默认自动生成 cfnode-xxxxxxxx" />
+            </div>
+            <div class="field">
+              <label for="adminPasswordInput">管理后台密码</label>
+              <input id="adminPasswordInput" type="text" placeholder="默认自动生成 12 位随机密码" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="customUuidInput">UUID</label>
+              <input id="customUuidInput" type="text" placeholder="默认自动生成 UUIDv4" />
+            </div>
+            <div class="field">
+              <label for="wsPathInput">WebSocket 路径</label>
+              <input id="wsPathInput" type="text" value="/" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="nodePrefixInput">节点名称前缀</label>
+            <input id="nodePrefixInput" type="text" value="CF节点" />
+          </div>
+        </details>
+
+        <div class="btn-row">
+          <button id="btnBack1" class="btn btn-ghost" type="button">← 上一步</button>
+          <button id="btnDeploy" class="btn btn-primary" type="submit" style="flex:1;">🚀 一键部署 EdgeTunnel（约 5~10 秒）</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 第 3 步：左快捷导入 · 右直出二维码 -->
+    <section id="step3View" class="hidden">
+      <div class="panel">
+        <div class="result-split">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div class="pane-kicker" style="margin:0;">部署完成 · 立即使用</div>
+              <button id="btnCheckReady" class="btn btn-ghost btn-sm" type="button">检测节点连通性</button>
+            </div>
+            <div id="readyMsg" class="msg hidden" style="margin-top:10px;margin-bottom:4px;"></div>
+
+            <div class="sub-bar">
+              <span id="resSubUrl" class="sub-url-text">-</span>
+              <button class="btn btn-primary btn-sm" type="button" data-copy="resSubUrl">复制通用订阅</button>
+            </div>
+
+            <div class="quick-clients">
+              <a id="btnDeepClash" class="btn btn-ghost btn-sm" href="#">⚡ 一键导入 Clash</a>
+              <a id="btnDeepRocket" class="btn btn-ghost btn-sm" href="#">🚀 小火箭导入</a>
+              <a id="btnDeepV2ray" class="btn btn-ghost btn-sm" href="#">📦 v2rayNG</a>
+            </div>
+
+            <div class="info-strip">
+              <span>域名：<strong id="resHost">-</strong></span>
+              <span>后台：<a id="resAdminLink" href="#" target="_blank" rel="noopener noreferrer">打开管理面板 ↗</a></span>
+              <span id="resPwdWrap">密码：<strong id="resAdminPwd">-</strong> <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11.5px;" type="button" data-copy="resAdminPwd">复制</button></span>
+            </div>
+          </div>
+
+          <div class="qr-side">
+            <div id="inlineQrPad" class="qr-pad"></div>
+            <div class="qr-label">手机扫码直接导入订阅</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 需要时再展开的 3 个简洁折叠项 -->
+      <div class="drawer-stack">
+        <details class="drawer">
+          <summary><span>导出 Clash YAML / sing-box JSON / Base64 配置与 UUID</span><span style="color:var(--muted);font-size:12px;">展开查看</span></summary>
+          <div class="seg-row">
+            <div class="seg-tabs">
+              <button class="seg-tab active" data-fmt="clash" type="button">Clash YAML</button>
+              <button class="seg-tab" data-fmt="singbox" type="button">sing-box JSON</button>
+              <button class="seg-tab" data-fmt="base64" type="button">Base64</button>
+              <button class="seg-tab" data-fmt="uuid" type="button">UUID</button>
+            </div>
+            <div class="btn-row">
+              <button id="btnCopyFmt" class="btn btn-ghost btn-sm" type="button">复制内容</button>
+              <button id="btnDownloadFmt" class="btn btn-soft btn-sm" type="button">下载文件</button>
+            </div>
+          </div>
+          <pre id="fmtPreview" class="code-box"></pre>
+        </details>
+
+        <details class="drawer">
+          <summary><span>优选入口列表（<span id="nodeCount">31</span> 个）与本机真实测速</span><span style="color:var(--muted);font-size:12px;">可自定义入口 / 写回 KV</span></summary>
+          <div class="btn-row" style="justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:12.5px;color:var(--muted);">由你本机发起直连 TLS 握手测试（建议先关系统代理）</span>
+            <div class="btn-row">
+              <button id="btnTestNodes" class="btn btn-primary btn-sm" type="button">⚡ 本机测速</button>
+              <button id="btnSaveFastestKv" class="btn btn-soft btn-sm hidden" type="button">写入最快 16 个到 KV</button>
+              <button id="btnToggleCustomEps" class="btn btn-ghost btn-sm" type="button">粘贴自定义入口</button>
+              <button id="btnCopyAllNodes" class="btn btn-ghost btn-sm" type="button">复制全部链接</button>
+            </div>
+          </div>
+          <div id="customEpsBox" class="hidden" style="margin-bottom:12px;padding:12px;border-radius:10px;background:var(--card-inner);border:1px solid var(--border);">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="customEpsInput">自定义优选入口（每行一个：IP或域名:端口#备注，支持批量粘贴几十上百个）</label>
+              <textarea id="customEpsInput" placeholder="104.16.132.229:443#香港自选1&#10;visa.cn:443#官方优选"></textarea>
+            </div>
+            <div class="btn-row">
+              <button id="btnApplyCustomEps" class="btn btn-primary btn-sm" type="button">热写入 KV 并刷新订阅</button>
+              <span id="customEpsHint" style="font-size:12px;color:var(--muted);">直接更新 Workers KV，不会重新部署 Pages</span>
+            </div>
+          </div>
+          <div id="testMsg" class="msg hidden"></div>
+          <div id="nodeList" class="node-list"></div>
+        </details>
+
+        <details id="outboundDrawer" class="drawer">
+          <summary><span>更换落地出口（家宽 ProxyIP / SOCKS5 · KV 热更新）</span><span style="color:var(--muted);font-size:12px;">不重发 Pages 避风控</span></summary>
+          <div id="outboundMsg" class="msg hidden"></div>
+          <form id="outboundForm">
+            <div class="grid-2">
+              <div class="field">
+                <label for="kvProxyIpInput">ProxyIP 借道落地（对套 CF 站点生效）</label>
+                <input id="kvProxyIpInput" type="text" placeholder="如筛选出的家宽 IP:443（留空则关闭）" />
+              </div>
+              <div class="field">
+                <label for="kvOutboundProxyInput">SOCKS5 / HTTP 全流量落地（对所有站点生效）</label>
+                <input id="kvOutboundProxyInput" type="text" placeholder="如 socks5://user:pass@ip:1080（留空不启用）" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btnSaveOutboundKv" class="btn btn-primary btn-sm" type="submit">热写入 KV 立即生效</button>
+              <button id="btnOpenScreenerFromStep3" class="btn btn-soft btn-sm" type="button">打开家宽 ProxyIP 筛选器</button>
+            </div>
+          </form>
+        </details>
+
+        <details id="bindDomainDrawer" class="drawer">
+          <summary><span>绑定自定义域名（摆脱 pages.dev 阻断）</span><span style="color:var(--muted);font-size:12px;">自动建 CNAME</span></summary>
+          <div id="bindMsg" class="msg hidden"></div>
+          <form id="bindForm">
+            <div class="grid-2">
+              <div class="field">
+                <label for="bindDomainInput">已托管在 CF 的域名</label>
+                <input id="bindDomainInput" type="text" placeholder="如 myname.ccwu.cc 或 w1.myname.cc.cd" required />
+              </div>
+              <div class="field">
+                <label for="bindTokenInput">含 DNS 权限的 Token（留空复用当前）</label>
+                <input id="bindTokenInput" type="password" placeholder="若前面已勾选 DNS 权限直接留空" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btnBindDomain" class="btn btn-primary btn-sm" type="submit">立即绑定域名</button>
+              <a id="cfDnsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">去生成含 DNS 权限的 Token ↗</a>
+              <a href="https://my.dnshe.com/" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;margin-left:auto;">领免费域名 ↗</a>
+            </div>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      一键部署工具 · 纯本地运行，不保存授权码 · 用完可随时在
+      <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">Cloudflare 令牌页</a>
+      吊销
+    </footer>
+  </main>
+
+  <!-- 弹窗 1：已有节点仅生成订阅 -->
+  <div id="quickModal" class="modal-mask hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:16px;color:#fff;">已有节点 · 快捷生成订阅</h3>
+        <button id="btnCloseQuick" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:12.8px;color:var(--muted);">无需 Cloudflare Token，填入已有 EdgeTunnel 域名和 UUID 即可离线生成订阅与二维码。</p>
+      <div id="quickErr" class="msg msg-err hidden"></div>
+      <form id="quickForm">
+        <div class="field">
+          <label for="qsHost">节点域名</label>
+          <input id="qsHost" type="text" placeholder="如 cfnode-demo.pages.dev" required />
+        </div>
+        <div class="field">
+          <label for="qsUuid">UUID</label>
+          <input id="qsUuid" type="text" placeholder="36 位标准 UUID" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="qsPath">WS 路径</label>
+            <input id="qsPath" type="text" value="/" />
+          </div>
+          <div class="field">
+            <label for="qsPrefix">节点前缀</label>
+            <input id="qsPrefix" type="text" value="CF节点" />
+          </div>
+        </div>
+        <button id="btnQuickSubmit" class="btn btn-primary btn-block" type="submit">生成订阅与二维码 →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：一键自动淘家宽（ProxyIP 筛选器） -->
+  <div id="screenerModal" class="modal-mask hidden" role="dialog" aria-modal="true">
+    <div class="modal-box wide-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:16px;color:#fff;">一键自动淘家宽（ProxyIP 筛选器）</h3>
+        <button id="btnCloseScreener" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">
+        无需自己找池子、无需接 AI：点击下方按钮自动拉取公开 ProxyIP 池 → 批量淘汰机房 IP → 真实 Cloudflare TLS 反代验证 + 双库成色复核。
+      </p>
+
+      <div class="region-bar">
+        <div id="regionPills" class="region-pills">
+          <button class="region-pill active" data-region="ALL" type="button">全球全池</button>
+          <button class="region-pill" data-region="HK" type="button">香港 HK</button>
+          <button class="region-pill" data-region="TW" type="button">台湾 TW</button>
+          <button class="region-pill" data-region="JP" type="button">日本 JP</button>
+          <button class="region-pill" data-region="SG" type="button">新加坡 SG</button>
+          <button class="region-pill" data-region="KR" type="button">韩国 KR</button>
+          <button class="region-pill" data-region="US" type="button">美国 US</button>
+          <button class="region-pill" data-region="EU" type="button">欧洲 EU</button>
+        </div>
+        <button id="btnAutoHunt" class="btn btn-primary btn-sm" type="button">🔍 一键自动淘家宽</button>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;margin-bottom:6px;">
+        <div class="btn-row" style="gap:14px;">
+          <label class="check-opt" style="margin:0;">
+            <input id="chkOnlyRes" type="checkbox" />
+            <span>只看家宽候选</span>
+          </label>
+          <label class="check-opt" style="margin:0;">
+            <input id="chkOnlyValid" type="checkbox" checked />
+            <span>隐藏失效与非反代</span>
+          </label>
+        </div>
+        <span style="font-size:11.8px;color:var(--dim);">注：ProxyIP 仅对套 CF 站点生效</span>
+      </div>
+
+      <div id="screenerMsg" class="msg hidden"></div>
+      <div id="screenerResults" class="screen-list"></div>
+
+      <details class="drawer" style="margin-top:12px;">
+        <summary><span>高级：手动粘贴候选 ProxyIP 或追加自定义池 URL</span><span style="color:var(--muted);font-size:12px;">可选</span></summary>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="customFeedUrl">额外公开列表 URL（可选，自动淘家宽时会一并拉取）</label>
+          <input id="customFeedUrl" type="url" placeholder="https://raw.githubusercontent.com/.../proxyip.txt" />
+        </div>
+        <form id="screenerForm">
+          <div class="field" style="margin-bottom:10px;">
+            <label for="screenerInput">或者直接粘贴自己的候选 ProxyIP（每行一个 ip:port）</label>
+            <textarea id="screenerInput" placeholder="1.2.3.4:443&#10;5.6.7.8:443#香港候选&#10;proxyip.example.com:443"></textarea>
+          </div>
+          <div class="btn-row">
+            <button id="btnRunScreener" class="btn btn-soft btn-sm" type="submit">检测我粘贴的列表</button>
+          </div>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：单节点二维码 -->
+  <div id="qrModal" class="modal-mask hidden" role="dialog" aria-modal="true">
+    <div class="modal-box qr-box">
+      <h3 id="qrTitle" style="margin:0;font-size:15px;color:#fff;">扫码导入</h3>
+      <div id="qrPad" class="qr-pad" style="margin:14px 0;"></div>
+      <div class="btn-row" style="justify-content:center;">
+        <button id="btnCopyQr" class="btn btn-ghost btn-sm" type="button">复制链接</button>
+        <button id="btnCloseQr" class="btn btn-primary btn-sm" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/qrcode.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
