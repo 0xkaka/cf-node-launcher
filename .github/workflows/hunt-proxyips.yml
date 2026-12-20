@@ -18,10 +18,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -43,9 +43,6 @@ jobs:
             exit 0
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           WORK="/tmp/proxyip-branch"
           rm -rf "$WORK"
           mkdir -p "$WORK"
@@ -53,6 +50,8 @@ jobs:
 
           cd "$WORK"
           git init -b proxyip-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add proxyips.json
           git commit -m "chore: refresh verified proxyip feed ($(date -u '+%Y-%m-%d %H:%M UTC'))"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
