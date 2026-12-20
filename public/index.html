@@ -65,6 +65,7 @@
               <input id="chkIncludeDns" type="checkbox" />
               <span>同时附带域名 DNS 权限（打算绑定免费/自有域名）</span>
             </label>
+            <p style="margin:8px 0 0;font-size:11.8px;color:var(--dim);line-height:1.5;">提示：若刚登录 Cloudflare 后停在空白令牌页，切回这里再点一次上方按钮即可直接弹出预填权限。</p>
           </div>
         </div>
 
@@ -432,6 +433,55 @@
       <div class="btn-row" style="justify-content:center;">
         <button id="btnCopyQr" class="btn btn-ghost btn-sm" type="button">复制链接</button>
         <button id="btnCloseQr" class="btn btn-primary btn-sm" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：线上公益体验版访问解锁（仅 onlineMode 显示，本地自建版永不触发） -->
+  <div id="onlineGateModal" class="modal-mask gate-mask hidden" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="modal-box gate-box">
+      <div class="gate-head">
+        <div class="gate-lock" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 id="gateTitle" class="gate-title">公益线上体验版 · 免费解锁使用</h2>
+          <p class="gate-sub">由于线上边缘访问量有限，顺手完成以下两步即可免费进入使用</p>
+        </div>
+      </div>
+
+      <div id="gateStep1Card" class="gate-card">
+        <div class="gate-card-text">
+          <div class="gate-card-title">1. 关注作者 X 账号 @0xjackkk</div>
+          <div class="gate-card-desc">获取最新工具更新、家宽 IP 实测与防封技巧</div>
+        </div>
+        <a id="btnGateFollow" class="btn gate-btn-follow" href="https://x.com/intent/follow?screen_name=0xjackkk" target="_blank" rel="noopener noreferrer">
+          前往关注 @0xjackkk ↗
+        </a>
+      </div>
+
+      <div id="gateStep2Card" class="gate-card">
+        <div class="gate-card-text">
+          <div class="gate-card-title">2. 一键分享给需要的朋友</div>
+          <div class="gate-card-desc">点右侧按钮发一条 X 分享即可点亮解锁，发完切回本页</div>
+        </div>
+        <a id="btnGateShare" class="btn gate-btn-share" href="https://x.com/intent/tweet?text=%E5%8F%91%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%85%8D%E8%B4%B9%E5%BC%80%E6%BA%90%E7%9A%84%20Cloudflare%20Pages%20%E8%8A%82%E7%82%B9%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2%20%2B%20%E5%85%8D%E8%B4%B9%E5%AE%B6%E5%AE%BD%20ProxyIP%20%E7%AD%9B%E9%80%89%E5%B7%A5%E5%85%B7%EF%BC%8C10%20%E7%A7%92%E9%83%A8%E7%BD%B2%E5%88%B0%E8%87%AA%E5%B7%B1%20CF%20%E8%B4%A6%E5%8F%B7%EF%BC%88%E5%BC%80%E6%BA%90%E5%8F%AF%E8%87%AA%E5%BB%BA%EF%BC%8C%E4%BD%9C%E8%80%85%20%400xjackkk%EF%BC%89&amp;url=https%3A%2F%2Fcf-edge-kit.pages.dev" target="_blank" rel="noopener noreferrer">
+          一键分享到 X ↗
+        </a>
+      </div>
+
+      <div id="gateHint" class="msg msg-warn hidden" style="margin:0 0 12px;"></div>
+
+      <button id="btnGateEnter" class="btn btn-primary btn-block gate-enter" type="button">
+        完成上方两步即可进入主界面（0/2） →
+      </button>
+
+      <div class="gate-selfhost">
+        <span>想自己动手、完全不限额本地运行？</span>
+        <a href="https://github.com/0xkaka/cf-node-launcher" target="_blank" rel="noopener noreferrer">去 GitHub 仓库自己搭建 ↗</a>
       </div>
     </div>
   </div>

@@ -892,6 +892,102 @@
   });
   $('btnCopyQr').addEventListener('click', () => copyText(state.qrText, '节点链接'));
 
+  function initOnlineGate() {
+    const modal = $('onlineGateModal');
+    if (!modal) return;
+    const GATE_UNLOCK_KEY = 'cf_edge_kit_gate_unlocked_v1';
+    const GATE_PROG_KEY = 'cf_edge_kit_gate_prog_v1';
+
+    let unlocked = false;
+    try {
+      unlocked = localStorage.getItem(GATE_UNLOCK_KEY) === '1';
+    } catch (_) {}
+    if (unlocked) return;
+
+    let followDone = false;
+    let shareDone = false;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(GATE_PROG_KEY) || '{}');
+      followDone = !!saved.follow;
+      shareDone = !!saved.share;
+    } catch (_) {}
+
+    const card1 = $('gateStep1Card');
+    const card2 = $('gateStep2Card');
+    const btnFollow = $('btnGateFollow');
+    const btnShare = $('btnGateShare');
+    const btnEnter = $('btnGateEnter');
+    const hint = $('gateHint');
+
+    function saveProg() {
+      try {
+        sessionStorage.setItem(GATE_PROG_KEY, JSON.stringify({ follow: followDone, share: shareDone }));
+      } catch (_) {}
+    }
+
+    function renderGateState() {
+      if (card1) card1.classList.toggle('done', followDone);
+      if (btnFollow) {
+        btnFollow.classList.toggle('done', followDone);
+        btnFollow.textContent = followDone ? '✓ 已关注 @0xjackkk' : '前往关注 @0xjackkk ↗';
+      }
+      if (card2) card2.classList.toggle('done', shareDone);
+      if (btnShare) {
+        btnShare.classList.toggle('done', shareDone);
+        btnShare.textContent = shareDone ? '✓ 已分享到 X' : '一键分享到 X ↗';
+      }
+      const n = (followDone ? 1 : 0) + (shareDone ? 1 : 0);
+      if (btnEnter) {
+        btnEnter.classList.toggle('ready', n === 2);
+        if (n === 2) {
+          btnEnter.textContent = '验证通过，立即进入主界面 →';
+          if (hint) hint.classList.add('hidden');
+        } else if (n === 1) {
+          btnEnter.textContent = '已完成 1/2，完成剩余一步即可解锁 →';
+        } else {
+          btnEnter.textContent = '完成上方两步即可进入主界面（0/2） →';
+        }
+      }
+    }
+
+    if (btnFollow) {
+      btnFollow.addEventListener('click', () => {
+        followDone = true;
+        saveProg();
+        renderGateState();
+      });
+    }
+    if (btnShare) {
+      btnShare.addEventListener('click', () => {
+        shareDone = true;
+        saveProg();
+        renderGateState();
+      });
+    }
+    if (btnEnter) {
+      btnEnter.addEventListener('click', () => {
+        if (followDone && shareDone) {
+          try {
+            localStorage.setItem(GATE_UNLOCK_KEY, '1');
+          } catch (_) {}
+          modal.classList.add('hidden');
+          showToast('感谢支持，已解锁免费线上体验版');
+          return;
+        }
+        if (hint) {
+          const missing = [];
+          if (!followDone) missing.push('「前往关注 @0xjackkk」');
+          if (!shareDone) missing.push('「一键分享到 X」');
+          hint.textContent = `请先点击上方${missing.join('和')}，完成后切回点击即可进入。`;
+          hint.classList.remove('hidden');
+        }
+      });
+    }
+
+    renderGateState();
+    modal.classList.remove('hidden');
+  }
+
   function applyOnlineModeUI() {
     state.onlineMode = true;
     const tag = $('brandTag');
@@ -916,6 +1012,7 @@
     document.querySelectorAll('a[href*="vpsding.com"]').forEach((a) => {
       a.href = a.href.replace('from=cf_launcher', 'from=cf_launcher_web');
     });
+    initOnlineGate();
   }
 
   fetch('/api/health')

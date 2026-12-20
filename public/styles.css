@@ -944,6 +944,163 @@ details.drawer[open] summary {
   display: none !important;
 }
 
+.gate-mask {
+  background: rgba(5, 8, 16, 0.86);
+  backdrop-filter: blur(10px);
+  z-index: 160;
+}
+
+.gate-box {
+  max-width: 540px;
+  padding: 26px 26px 22px;
+  background: #0e1424;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.gate-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.gate-lock {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.3);
+  color: #fb923c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gate-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.gate-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.gate-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.gate-card.done {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.gate-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.gate-card-desc {
+  font-size: 12.2px;
+  color: var(--dim);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.gate-btn-follow {
+  background: #0ea5e9;
+  color: #fff;
+  border: 1px solid #38bdf8;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.gate-btn-follow:hover {
+  background: #0284c7;
+  color: #fff;
+}
+
+.gate-btn-share {
+  background: rgba(249, 115, 22, 0.16);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.5);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.gate-btn-share:hover {
+  background: rgba(249, 115, 22, 0.28);
+  color: #ffedd5;
+}
+
+.gate-btn-follow.done,
+.gate-btn-share.done {
+  background: #059669;
+  border-color: #34d399;
+  color: #fff;
+}
+
+.gate-enter {
+  height: 46px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 4px;
+  border-radius: 12px;
+}
+
+.gate-enter.ready {
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.4), 0 10px 28px rgba(249, 115, 22, 0.35);
+}
+
+.gate-selfhost {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.gate-selfhost a {
+  color: #38bdf8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gate-selfhost a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 720px) {
   .split-grid,
   .result-split,
@@ -962,5 +1119,13 @@ details.drawer[open] summary {
   }
   .post-check-bar {
     padding: 14px 18px;
+  }
+  .gate-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gate-btn-follow,
+  .gate-btn-share {
+    text-align: center;
   }
 }
