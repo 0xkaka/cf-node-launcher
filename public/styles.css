@@ -950,7 +950,8 @@ html.gate-locked body > .wrap {
 }
 
 html.gate-locked #onlineGateModal {
-  display: flex !important;
+  display: grid !important;
+  place-items: center;
 }
 
 .gate-mask {
