@@ -62,6 +62,13 @@ def deploy_online(project_name: str, account_id: str = "") -> dict:
     prod_cfg = {"compatibility_date": "2024-09-23"}
     try:
         res = cf_request(
+            "GET",
+            f"/accounts/{acct_id}/pages/projects/{project_name}",
+            token,
+        )
+        pages_host = (res.get("result") or {}).get("subdomain") or pages_host
+    except CloudflareError:
+        res = cf_request(
             "POST",
             f"/accounts/{acct_id}/pages/projects",
             token,
@@ -72,16 +79,6 @@ def deploy_online(project_name: str, account_id: str = "") -> dict:
             },
         )
         pages_host = (res.get("result") or {}).get("subdomain") or pages_host
-    except CloudflareError as exc:
-        if exc.code == 8000007:
-            res = cf_request(
-                "GET",
-                f"/accounts/{acct_id}/pages/projects/{project_name}",
-                token,
-            )
-            pages_host = (res.get("result") or {}).get("subdomain") or pages_host
-        else:
-            raise
 
     # 4. Obtain Direct Upload JWT & upload all static files (except _worker.js)
     tok_res = cf_request("GET", f"/accounts/{acct_id}/pages/projects/{project_name}/upload-token", token)
