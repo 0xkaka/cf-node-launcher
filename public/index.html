@@ -49,13 +49,17 @@
 
     <!-- 第 1 步：左拿授权码 · 右贴入连接 -->
     <section id="step1View" class="panel">
+      <div class="account-warn" role="alert">
+        <span class="account-warn-badge">重要提醒</span>
+        <span><strong>务必使用专门注册的 Cloudflare 免费小号</strong>，切勿使用存放重要网站、主域名或生产业务的主力大号（避免风控牵连）。<a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">免费注册新小号（无需绑卡）↗</a></span>
+      </div>
       <div class="split-grid">
         <div class="split-left">
           <div>
             <div class="pane-kicker">Step 1 · 左侧拿授权码</div>
             <h2 class="pane-title">打开 Cloudflare 自动预填权限</h2>
             <ol class="mini-steps">
-              <li><span class="mini-num">1</span><span>先登录 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare 控制台 ↗</a>（<a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer" style="white-space:nowrap;">免费注册</a>）</span></li>
+              <li><span class="mini-num">1</span><span>先用<strong>独立小号</strong>登录 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare 控制台 ↗</a>（切勿用大号 · <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer" style="white-space:nowrap;">注册小号</a>）</span></li>
               <li><span class="mini-num">2</span><span>点下方按钮打开预填页，滑到底点 <strong>Continue to summary</strong></span></li>
               <li><span class="mini-num">3</span><span>点 <strong>Create Token → Copy</strong>，粘到右侧输入框即可</span></li>
             </ol>
@@ -78,7 +82,7 @@
             <form id="tokenForm">
               <div class="field">
                 <div class="field-head">
-                  <label for="cfTokenInput">Cloudflare API Token</label>
+                  <label for="cfTokenInput">Cloudflare 小号 API Token</label>
                   <span style="font-size:12px;color:var(--emerald);">仅存内存 · 刷新即清空</span>
                 </div>
                 <div class="input-box">

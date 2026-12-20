@@ -11,6 +11,10 @@
 - **在线免安装体验（无状态边缘转发）**：https://cf-edge-kit.pages.dev
 - **源码本机运行（零中转，推荐技术用户）**：克隆本仓库执行 `./start.sh`（macOS / Linux）或双击 `start.bat`（Windows）
 
+> [!CAUTION]
+> **务必使用专门注册的 Cloudflare 免费小号，切勿使用主力大号！**
+> 请勿在托管重要生产网站、主域名、付费订阅或企业资产的 Cloudflare 主账号上部署节点，避免因流量异常或平台风控导致主号受牵连。Cloudflare 免费注册无需绑卡，建议单独注册独立小号隔离使用。
+
 ---
 
 ## 界面预览
@@ -81,6 +85,7 @@ python3 cli.py hot-update --project cfnode-xxxx --proxy-ip "<IP:端口>"
 
 ## 安全边界与诚实说明
 
+- **账号隔离（强烈建议）**：请务必使用单独注册的 **Cloudflare 免费小号**（无需绑卡）进行部署，**切勿使用主力大号**或绑定重要业务/主域名的账号，避免潜在风控连带影响。
 - **关于公开 `PROXYIP`**：公开池淘出的 `PROXYIP` 属于共享公共中转出口，仅对套 Cloudflare 的站点生效且随时可能轮换；请勿用于登录银行、支付或高风控主力账号。如需全网稳定的独享住宅出口，请通过 `SOCKS5 / HTTP` 出站对接自有住宅代理或双 ISP VPS。
 - **关于凭证安全**：本机模式下所有 Cloudflare API Token 仅在内存或单次环境变量中使用，**不落盘、不记日志、不经第三方中转**；服务默认仅监听 `127.0.0.1`。部署完成后可随时在 [Cloudflare API 令牌页](https://dash.cloudflare.com/profile/api-tokens) 吊销一次性 Token。
 - **合规说明与致谢**：本项目仅用于网络连通性研究与边缘计算学习，请遵守 Cloudflare 服务条款与当地法律法规。Worker 模板基于开源社区 EdgeTunnel 架构精简并扩展了 Workers KV 热更新与双出站支持。
