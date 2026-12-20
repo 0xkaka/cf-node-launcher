@@ -36,6 +36,7 @@
 
   const state = {
     step: 1,
+    onlineMode: false,
     token: '',
     accounts: [],
     accountId: '',
@@ -641,6 +642,9 @@
   function openScreenerModal() {
     $('screenerMsg').classList.add('hidden');
     $('screenerModal').classList.remove('hidden');
+    if (state.onlineMode && !state.screenerData) {
+      $('btnAutoHunt').click();
+    }
   }
   $('btnOpenScreener').addEventListener('click', openScreenerModal);
   $('btnOpenScreenerFromStep2').addEventListener('click', openScreenerModal);
@@ -656,6 +660,9 @@
       document.querySelectorAll('#regionPills .region-pill').forEach((p) => {
         p.classList.toggle('active', p === pill);
       });
+      if (state.onlineMode && !$('btnAutoHunt').disabled) {
+        $('btnAutoHunt').click();
+      }
     });
   });
 
@@ -663,6 +670,7 @@
     const box = $('screenerResults');
     box.innerHTML = '';
     if (!state.screenerData) return;
+    const refSrc = state.onlineMode ? 'cf_launcher_web' : 'cf_launcher';
     const onlyRes = $('chkOnlyRes').checked;
     const onlyValid = $('chkOnlyValid').checked;
     const list = state.screenerData.results.filter((r) => {
@@ -675,7 +683,7 @@
       return true;
     });
     if (!list.length) {
-      box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">当前过滤条件下没有匹配结果，可取消勾选「只看家宽候选」查看可用机房兜底或切换地区重试。<div style="margin-top:8px;">想给全网配独享稳定家宽？查看 <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=cf_launcher&amp;kw=screener_empty" target="_blank" rel="noopener noreferrer">静态家宽代理 vs 双 ISP VPS 实测对比 ↗</a></div></div>`;
+      box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">当前过滤条件下没有匹配结果，可取消勾选「只看家宽候选」查看可用机房兜底或切换地区重试。<div style="margin-top:8px;">想给全网配独享稳定家宽？查看 <a href="https://vpsding.com/vs/isp-vps-vs-proxy/?from=${refSrc}&amp;kw=screener_empty" target="_blank" rel="noopener noreferrer">静态家宽代理 vs 双 ISP VPS 实测对比 ↗</a></div></div>`;
       return;
     }
     const canHotWrite = Boolean(state.deployment && state.deployment.project_name && state.token);
@@ -694,7 +702,7 @@
       const verifyIp = r.trace_ip || r.ip || '';
       const verifyBtnHtml =
         r.reachable && verifyIp
-          ? `<a class="btn btn-verify btn-sm" href="https://vpsding.com/ip/?ip=${encodeURIComponent(verifyIp)}&amp;from=cf_launcher&amp;kw=screener_row" target="_blank" rel="noopener noreferrer" title="用 VPS叮 32源风控库核验该真实出口 IP 的纯净度与黑名单">🛡️ 32源验纯</a>`
+          ? `<a class="btn btn-verify btn-sm" href="https://vpsding.com/ip/?ip=${encodeURIComponent(verifyIp)}&amp;from=${refSrc}&amp;kw=screener_row" target="_blank" rel="noopener noreferrer" title="用 VPS叮 32源风控库核验该真实出口 IP 的纯净度与黑名单">🛡️ 32源验纯</a>`
           : '';
       const row = document.createElement('div');
       row.className = 'screen-row';
@@ -760,7 +768,9 @@
       });
       state.screenerData = res;
       msg.className = res.residential_count > 0 ? 'msg msg-ok' : 'msg msg-info';
-      msg.textContent = `自动淘池完成（${res.elapsed_sec}s · ${res.region_label}）：拉取 ${res.harvested_total} 个候选 → 精测 ${res.total} 个 → 真 CF 反代可用 ${res.cf_verified_count} 个，其中实测家宽 ${res.residential_count} 个。`;
+      msg.textContent = res.updated_at_cst
+        ? `实时家宽池已加载（更新于 ${res.updated_at_cst} · ${res.region_label}）：拉取 ${res.harvested_total} 个候选 → 真 CF 反代可用 ${res.cf_verified_count} 个，其中实测家宽 ${res.residential_count} 个。`
+        : `自动淘池完成（${res.elapsed_sec}s · ${res.region_label}）：拉取 ${res.harvested_total} 个候选 → 精测 ${res.total} 个 → 真 CF 反代可用 ${res.cf_verified_count} 个，其中实测家宽 ${res.residential_count} 个。`;
       renderScreenerResults();
     } catch (err) {
       msg.className = 'msg msg-err';
@@ -881,6 +891,39 @@
     if (e.target === $('qrModal')) $('qrModal').classList.add('hidden');
   });
   $('btnCopyQr').addEventListener('click', () => copyText(state.qrText, '节点链接'));
+
+  function applyOnlineModeUI() {
+    state.onlineMode = true;
+    const tag = $('brandTag');
+    if (tag) tag.textContent = '边缘无状态转发 · 不存凭据';
+    const note = $('step1PrivacyNote');
+    if (note) {
+      note.innerHTML =
+        '默认仅申请最小 3 项账户权限（Pages + KV + 读取账户），经无状态边缘函数直接转发至 Cloudflare 官方接口，绝不落盘、不记日志；更在意隐私也可使用 <a href="https://github.com/0xkaka/cf-node-launcher" target="_blank" rel="noopener noreferrer">GitHub 本机版 ↗</a>。';
+    }
+    const foot = $('footerMainLine');
+    if (foot) {
+      foot.innerHTML =
+        '一键部署工具 · 无状态边缘转发，不保存授权码 · <a href="https://github.com/0xkaka/cf-node-launcher" target="_blank" rel="noopener noreferrer">开源源码 / 本机版 ↗</a> · 用完可随时在 <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">Cloudflare 令牌页</a> 吊销';
+    }
+    const sDesc = $('screenerDesc');
+    if (sDesc) {
+      sDesc.textContent =
+        '每 30 分钟由 GitHub Actions 真探针自动实测更新（经 Cloudflare TLS 反代 + 双库复核），零等待秒出结果，不经过你本机 IP 探测；公开池适合日常浏览，登录 Claude / 银行请用独享家宽。';
+    }
+    const manual = $('screenerManualDrawer');
+    if (manual) manual.classList.add('hidden');
+    document.querySelectorAll('a[href*="vpsding.com"]').forEach((a) => {
+      a.href = a.href.replace('from=cf_launcher', 'from=cf_launcher_web');
+    });
+  }
+
+  fetch('/api/health')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && d.mode === 'online') applyOnlineModeUI();
+    })
+    .catch(() => {});
 
   syncTokenLinks();
 })();

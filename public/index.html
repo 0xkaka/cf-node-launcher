@@ -15,7 +15,7 @@
         </svg>
       </div>
       <span class="brand-name">一键部署工具</span>
-      <span class="brand-tag">本机运行 · 不存凭据</span>
+      <span id="brandTag" class="brand-tag">本机运行 · 不存凭据</span>
     </div>
     <div class="top-actions">
       <button id="btnOpenScreener" class="btn btn-ghost btn-sm" type="button">家宽筛选</button>
@@ -87,7 +87,7 @@
               <button id="btnVerify" class="btn btn-primary btn-block" type="submit">验证并下一步 →</button>
             </form>
           </div>
-          <div style="font-size:12.2px;color:var(--muted);">
+          <div id="step1PrivacyNote" style="font-size:12.2px;color:var(--muted);">
             默认仅申请最小 3 项账户权限（Pages + KV + 读取账户），由你本机直接调用 Cloudflare 官方接口，不经任何第三方中转。
           </div>
         </div>
@@ -309,7 +309,7 @@
     </section>
 
     <footer class="footer">
-      <div>
+      <div id="footerMainLine">
         一键部署工具 · 纯本地运行，不保存授权码 · 用完可随时在
         <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">Cloudflare 令牌页</a>
         吊销
@@ -363,7 +363,7 @@
         <h3 style="margin:0;font-size:16px;color:#fff;">一键自动淘家宽（ProxyIP 筛选器）</h3>
         <button id="btnCloseScreener" class="btn btn-ghost btn-sm" type="button">关闭</button>
       </div>
-      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">
+      <p id="screenerDesc" style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">
         无需自己找池子、无需接 AI：点击下方按钮自动拉取公开 ProxyIP 池 → 批量淘汰机房 IP → 真实 Cloudflare TLS 反代验证 + 双库成色复核。
       </p>
 
@@ -405,7 +405,7 @@
         <a href="https://vpsding.com/?from=cf_launcher&amp;kw=screener_vps" target="_blank" rel="noopener noreferrer">VPS叮实时库存 ↗</a>。
       </div>
 
-      <details class="drawer" style="margin-top:12px;">
+      <details id="screenerManualDrawer" class="drawer" style="margin-top:12px;">
         <summary><span>高级：手动粘贴候选 ProxyIP 或追加自定义池 URL</span><span style="color:var(--muted);font-size:12px;">可选</span></summary>
         <div class="field" style="margin-bottom:10px;">
           <label for="customFeedUrl">额外公开列表 URL（可选，自动淘家宽时会一并拉取）</label>

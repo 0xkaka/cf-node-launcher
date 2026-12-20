@@ -1,0 +1,59 @@
+name: Refresh Verified ProxyIP Feed
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proxyip-feed-refresh
+  cancel-in-progress: true
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run real CF TLS reverse-proxy & residential screener
+        run: |
+          mkdir -p /tmp/proxyip-out
+          python3 scripts/build_proxyip_feed.py --out /tmp/proxyip-out/proxyips.json --max-deep-probe 64 --timeout 4.0
+
+      - name: Publish JSON to orphan proxyip-data branch
+        run: |
+          if [ ! -s /tmp/proxyip-out/proxyips.json ]; then
+            echo "Empty output, aborting publish"
+            exit 1
+          fi
+          COUNT=$(python3 -c "import json; d=json.load(open('/tmp/proxyip-out/proxyips.json')); print(d.get('cf_verified_count', 0))")
+          echo "Verified CF ProxyIPs: $COUNT"
+          if [ "$COUNT" -lt 1 ]; then
+            echo "Zero verified ProxyIPs this run, keeping previous snapshot"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          WORK="/tmp/proxyip-branch"
+          rm -rf "$WORK"
+          mkdir -p "$WORK"
+          cp /tmp/proxyip-out/proxyips.json "$WORK/proxyips.json"
+
+          cd "$WORK"
+          git init -b proxyip-data
+          git add proxyips.json
+          git commit -m "chore: refresh verified proxyip feed ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin proxyip-data

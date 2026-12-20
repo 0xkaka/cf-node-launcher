@@ -252,6 +252,7 @@ class LauncherHandler(http.server.BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
+                    "mode": "local",
                     "app": "一键部署工具",
                     "version": "1.2.0",
                     "python": sys.version.split()[0],
