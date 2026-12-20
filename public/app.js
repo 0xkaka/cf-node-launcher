@@ -909,7 +909,7 @@
     const sDesc = $('screenerDesc');
     if (sDesc) {
       sDesc.textContent =
-        '每 30 分钟由 GitHub Actions 真探针自动实测更新（经 Cloudflare TLS 反代 + 双库复核），零等待秒出结果，不经过你本机 IP 探测；公开池适合日常浏览，登录 Claude / 银行请用独享家宽。';
+        '由 GitHub Actions 定时真探针自动实测更新（经 Cloudflare TLS 反代 + 双库复核），零等待秒出结果，不经过你本机 IP 探测；公开池适合日常浏览，登录 Claude / 银行请用独享家宽。';
     }
     const manual = $('screenerManualDrawer');
     if (manual) manual.classList.add('hidden');

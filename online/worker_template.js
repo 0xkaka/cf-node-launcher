@@ -1143,7 +1143,7 @@ async function handleApi(request, url) {
     if (path === '/api/screen-proxyips') {
       return jsonResp(400, {
         ok: false,
-        error: '线上版为防端口扫描/SSRF 滥用已关闭自定义目标探测，请直接点上方「一键自动淘家宽」（每 30 分钟真探针更新），或下载 GitHub 本地版检测私有列表。',
+        error: '线上版为防端口扫描/SSRF 滥用已关闭自定义目标探测，请直接点上方「一键自动淘家宽」（定时真探针更新），或下载 GitHub 本地版检测私有列表。',
       });
     }
     if (path === '/api/test-nodes') {
